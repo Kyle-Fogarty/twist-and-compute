@@ -1,0 +1,9 @@
+# Separate environment for the C4-equivariant CNN (escnn).
+# escnn's dependency lie_learn is compiled against NumPy 1.x, so pin numpy<2.
+torch
+torchvision
+numpy<2
+escnn==1.0.11
+pytorch-lightning
+torchmetrics
+datasets

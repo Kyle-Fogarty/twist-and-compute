@@ -1,0 +1,22 @@
+# Extra packages on top of third_party/Hunyuan3D-2/requirements.txt.
+# Versions are the ones the paper's results were produced with.
+
+numpy==1.24.4          # must stay <2: pointnet2_ops and onnxruntime builds expect NumPy 1.x
+scipy==1.14.1          # Chamfer (cKDTree)
+trimesh==4.4.7
+diffusers==0.30.0
+transformers==4.46.0
+rembg==2.0.65
+onnxruntime==1.16.3
+matplotlib>=3.8
+
+# ULIP evaluator (third_party/FlashVDM/evaluation/ulip)
+timm==1.0.19
+open_clip_torch==3.3.0
+easydict
+pyyaml
+
+# Rotation predictors (ResNet-18 inference and training)
+pytorch-lightning==1.9.5
+torchmetrics==1.6.0
+datasets               # training only: streams ImageNet-1k from Hugging Face
