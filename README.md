@@ -290,4 +290,4 @@ This work builds on [Hunyuan3D-2](https://github.com/Tencent-Hunyuan/Hunyuan3D-2
 [ULIP](https://github.com/salesforce/ULIP), [escnn](https://github.com/QUVA-Lab/escnn)
 and [timm](https://github.com/huggingface/pytorch-image-models). Images are
 from [Wikimedia Commons](https://commons.wikimedia.org); see
-`dataset/metadata.csv` for per-image credits.
+`dataset/metadata.csv` for per-image credits and licences.
