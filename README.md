@@ -7,16 +7,16 @@ University of Cambridge
 
 ![Teaser: a rotated input breaks the image-to-3D model; detecting and undoing the rotation before generation recovers the shape.](assets/teaser.png)
 
-Code to reproduce the experiments in *Twist and Compute*. We feed
-Hunyuan3D-2 the same photograph rotated by 0°, 90°, 180° and 270°, undo the
-rotation on the generated meshes, and measure how much the 3D output changes.
-We then show that a small rotation predictor placed before the generator
-removes most of that change, without touching the generator itself.
+This repository provides code to reproduce the experiments in *Twist and Compute*.
+We run Hunyuan3D-2 on four versions of each photograph, rotated by 0°, 90°, 180°
+and 270°. We then undo the rotation on each generated mesh and measure how much
+the 3D output changes. A small rotation predictor corrects the input orientation
+before generation, removing most of that variation without modifying the generator.
 
-This repository contains **only code and instructions**. It ships no data
-and no checkpoints. Hunyuan3D-2, the ULIP evaluator, their weights and the
-images are fetched from their original sources by the scripts below. You train
-the two rotation predictors yourself (section 5).
+The setup instructions show how to download the third-party code and model
+weights and rebuild the image dataset from Wikimedia Commons. To reproduce
+the correction experiments, train the two rotation predictors using the
+instructions in [Section 5](#5-training-the-rotation-predictors).
 
 ```
 twist-and-compute/
@@ -50,7 +50,8 @@ cd twist-and-compute
 bash scripts/setup_third_party.sh
 ```
 
-This creates three things. Each is pinned to the revision used in the paper:
+The setup script checks out the two repositories and downloads the ULIP
+checkpoint at the revisions listed below.
 
 | Path | Source | Pinned to |
 |---|---|---|
@@ -92,11 +93,11 @@ Check the installation:
 python pose_bias/run_pose_bias.py doctor
 ```
 
-Every line should report `ok`. The two prediction files show `MISSING` until
-you run step 4.
+The installation checks should report `ok`. The two prediction files will show
+`MISSING` until you run the prediction commands in [Section 3](#3-full-experiment).
 
-> **NumPy 2 will break things.** `pointnet2_ops` and several wheels are built
-> against NumPy 1.x. If you see `_ARRAY_API not found` or *"A module that was
+> Use NumPy 1.x for compatibility with `pointnet2_ops` and other extensions
+> built against NumPy 1.x. If you see `_ARRAY_API not found` or *"A module that was
 > compiled using NumPy 1.x cannot be run in NumPy 2"*, run
 > `pip install "numpy<2"`.
 
@@ -124,22 +125,21 @@ replaced, the script prints a warning naming it.
 
 ### 1.4 Rotation predictors
 
-The corrector experiments use two orientation classifiers trained on ImageNet.
-No checkpoints are released. Train them as described in
-[section 5](#5-training-the-rotation-predictors), which leaves them at:
+The correction experiments use two orientation classifiers trained on ImageNet.
+Train the classifiers using [Section 5](#5-training-the-rotation-predictors), then
+save the checkpoints at the paths below.
 
 ```
 checkpoints/rotation/resnet18_c4.ckpt     # ResNet-18 (timm), ImageNet-pretrained then fine-tuned
 checkpoints/rotation/escnn_c4.ckpt        # C4-equivariant CNN (escnn), trained from scratch
 ```
 
-Sections 2 and 3 up to `plot` don't need these checkpoints. Only the
-predictor and corrector steps do.
+Only the prediction and correction steps require these checkpoints.
 
 ## 2. Quick smoke test
 
-One image per class, 4 rotations, K = 10 solver steps, so 12 meshes in a few
-minutes:
+The smoke test generates 12 meshes in a few minutes. It uses one image per
+class, four rotations per image and 10 solver steps.
 
 ```bash
 bash scripts/run_all.sh --smoke
@@ -194,7 +194,7 @@ Everything goes to `runs/hunyuan3d2_turbo_flashvdm/`:
 
 ## 4. Protocol details
 
-These are the choices that matter if you change the code:
+The settings below define the experimental protocol.
 
 - **Fixed generator.** By default this is Hunyuan3D-2.0 **Turbo**
   (`hunyuan3d-dit-v2-0-turbo`) with the FlashVDM decoder, fp16, guidance 5.0,
@@ -268,7 +268,7 @@ cp "$(ls -t lightning_logs/equivariant/version_*/checkpoints/best-*.ckpt | head 
 cd ../..
 ```
 
-The paper uses the best-validation-loss checkpoint. Run
+The paper uses the checkpoint with the lowest validation loss. Run
 `predict.py equivariant` in this environment too. It only needs the prepared
 inputs in `runs/`.
 
