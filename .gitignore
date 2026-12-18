@@ -1,0 +1,18 @@
+# Fetched by scripts/setup_third_party.sh
+third_party/
+checkpoints/
+
+# Rebuilt by scripts/download_dataset.py (not redistributed)
+dataset/airplanes/
+dataset/cars/
+dataset/chairs/
+
+# Experiment outputs
+runs/
+
+__pycache__/
+*.pyc
+*.ckpt
+*.pt
+*.ply
+.DS_Store
